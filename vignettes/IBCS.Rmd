@@ -1,0 +1,102 @@
+---
+title: "IBCScharts"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IBCScharts}
+  %\VignetteEncoding{UTF-8}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(unifrog)
+library(tidyverse)
+```
+
+Create a fictional dataset of sales this year and last year by YearMonth
+
+```{r make_dataset}
+set.seed(0)
+sales <-
+  tibble(
+    Month = month(
+      seq(from = as.Date("2025-01-01"), to = as.Date("2025-12-01"), by = "month"),
+      label = TRUE,
+      abbr = TRUE
+    ),
+    SalesLastYear = sample(100:500, 12, replace = TRUE),
+    SalesThisYear = sample(100:500, 12, replace = TRUE)
+  )
+sales
+```
+
+The dataset should have a column for category, actuals (AC) and previous year/cycle (PY)
+To ready the dataset for plotting, you can pass it to the `get_ibcs_plot_data()` function.
+You must specify the names of those columns as a string.
+
+``` {r parse_dataset}
+ibcs_data <-
+  sales |>
+  get_ibcs_plot_data(
+    category = "Month",
+    AC = "SalesThisYear",
+    PY = "SalesLastYear"
+  )
+```
+
+You can pass the parsed dataset to the `plot_ibcs_plot_data()` function without further arguments.
+```{r default_plot}
+plot_ibcs_plot_data(ibcs_data)
+```
+
+You can integrate the variance by passing `integrated_variance = TRUE`
+```{r integrated_plot}
+plot_ibcs_plot_data(ibcs_data, integrated_variance = TRUE)
+```
+
+You can also hide the relative variance chart by passing `show_pct = FALSE`
+
+```{r hide_pct}
+plot_ibcs_plot_data(ibcs_data, integrated_variance = TRUE, show_pct = FALSE)
+```
+
+The format strings for the data labels can be specified using the same formats as `sprintf()`
+``` {r label_formats}
+ibcs_data <-
+  sales |>
+  get_ibcs_plot_data(
+    category = "Month",
+    AC = "SalesThisYear",
+    PY = "SalesLastYear",
+    AC_label_format = "%.0f",
+    YOY_label_format = "%+.0f",
+    pct_YOY_label_format = "%+.1f"
+  )
+
+  plot_ibcs_plot_data(ibcs_data)
+```
+
+The default sorting is by the AC column (the dark grey bars). You can additionally specify `sort_col = "YOY"` or `sort_col = "pct_YOY"` to order by those values instead
+``` {r sorting}
+ibcs_data <-
+  sales |>
+  get_ibcs_plot_data(
+    category = "Month",
+    AC = "SalesThisYear",
+    PY = "SalesLastYear",
+    AC_label_format = "%.0f",
+    YOY_label_format = "%+.0f",
+    pct_YOY_label_format = "%+.1f",
+    sort_col = "YOY"
+  )
+
+  plot_ibcs_plot_data(ibcs_data, integrated_variance = TRUE)
+```
